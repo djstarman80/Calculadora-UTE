@@ -650,18 +650,34 @@
       color: var(--text-secondary);
       background: #f1f5f9;
       padding: 8px 11px;
+      border-radius: var(--radius-sm);
+    }
+
+    .summary-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .summary-kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
     @media (max-width: 600px) {
       .hero-header {
-        padding: 18px 12px 28px;
+        padding: 16px 12px 26px;
       }
 
       .page-container {
-        margin: -14px auto 32px;
+        margin: -12px auto 28px;
         padding: 0 10px;
       }
 
       .card {
-        padding: 14px;
+        padding: 13px;
         border-radius: var(--radius-lg);
       }
 
@@ -671,7 +687,30 @@
 
       .iva-toggle {
         width: 100%;
+        flex-wrap: wrap;
         justify-content: space-between;
+      }
+
+      .iva-btn {
+        flex: 1 1 auto;
+        text-align: center;
+      }
+
+      .kpi-money {
+        font-size: 15.5px;
+      }
+
+      .detail-rows {
+        grid-template-columns: 1fr;
+      }
+
+      th, td {
+        padding: 8px 9px;
+        font-size: 12px;
+      }
+
+      canvas {
+        height: 200px;
       }
 
       input[type="number"],
@@ -1859,6 +1898,11 @@
         const padRight = 18;
         const padTop = 24;
         const padBottom = 42;
+        const isCompact = width < 420;
+        const padLeft = isCompact ? 48 : 58;
+        const padRight = isCompact ? 10 : 18;
+        const padTop = 22;
+        const padBottom = 40;
         const plotW = Math.max(60, width - padLeft - padRight);
         const plotH = Math.max(60, height - padTop - padBottom);
 
