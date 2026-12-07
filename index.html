@@ -1013,6 +1013,155 @@
       font-size: 11.5px;
       color: var(--text-muted);
     }
+
+    /* ==========================================================================
+       CALENDARIO INTERACTIVO DEL MES ACTUAL (FINES DE SEMANA Y FERIADOS UY)
+       ========================================================================== */
+    .calendar-box {
+      margin-top: 12px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius-lg);
+      padding: 12px;
+    }
+
+    .calendar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .calendar-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--ute-navy);
+      text-transform: capitalize;
+    }
+
+    .calendar-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cal-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 9px;
+      min-height: 32px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .cal-btn:hover {
+      background: var(--ute-ice);
+      border-color: var(--ute-sky);
+      color: var(--ute-navy);
+    }
+
+    .cal-btn.active {
+      background: var(--ute-navy);
+      border-color: var(--ute-navy);
+      color: #ffffff;
+    }
+
+    .calendar-mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .calendar-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      margin-bottom: 4px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .calendar-days {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .cal-day-empty {
+      min-height: 36px;
+    }
+
+    .cal-day {
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 8px;
+      min-height: 38px;
+      padding: 3px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 12px;
+      line-height: 1.1;
+      transition: all 0.12s ease;
+      touch-action: manipulation;
+      position: relative;
+    }
+
+    .cal-day.inactive-day {
+      opacity: 0.42;
+      background: #f1f5f9;
+      border-style: dashed;
+    }
+
+    .cal-day.is-weekend:not(.inactive-day) {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1e3a8a;
+    }
+
+    .cal-day.is-holiday:not(.inactive-day) {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    .cal-day-sub {
+      font-size: 8.5px;
+      font-weight: 800;
+      margin-top: 1px;
+      text-transform: uppercase;
+    }
+
+    .calendar-stats {
+      margin-top: 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+    }
   </style>
 </head>
 <body>
@@ -1105,6 +1254,35 @@
                 <span class="input-suffix">días</span>
               </div>
             </div>
+          </div>
+
+          <div class="calendar-box" aria-label="Calendario mensual de días, fines de semana y feriados">
+            <div class="calendar-top">
+              <span id="calendarMesTitulo" class="calendar-title">Mes actual</span>
+              <div class="calendar-nav">
+                <button type="button" id="btnMesAnterior" class="cal-btn" title="Mes anterior">◀</button>
+                <button type="button" id="btnMesActual" class="cal-btn">Hoy</button>
+                <button type="button" id="btnMesSiguiente" class="cal-btn" title="Mes siguiente">▶</button>
+              </div>
+            </div>
+
+            <div class="calendar-mode-bar">
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:#0f172a;">
+                <input type="checkbox" id="chkUsarCalendario" checked />
+                <span>Calcular según días marcados (aplica reglas UTE en fines de semana y feriados)</span>
+              </label>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                <button type="button" id="btnMarcarTodosMes" class="cal-btn">Todos</button>
+                <button type="button" id="btnMarcarHabilesMes" class="cal-btn">Solo hábiles</button>
+              </div>
+            </div>
+
+            <div class="calendar-weekdays">
+              <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+            </div>
+            <div id="calendarDiasGrid" class="calendar-days"></div>
+
+            <div id="calendarResumenStats" class="calendar-stats"></div>
           </div>
         </section>
 
@@ -1446,12 +1624,17 @@
       "use strict";
 
       const IVA_RATE = 0.22;
+      const nowInit = new Date();
 
       const DEFAULTS = {
         nombre: "Televisor LED 60W",
         potenciaW: 60,
         cantidad: 1,
         diasMes: 30,
+        usarCalendario: true,
+        calYear: nowInit.getFullYear(),
+        calMonth: nowInit.getMonth(),
+        selectedDays: [],
         plan: "TRTH",
         puntaSlot: "18:00–22:00",
         conIva: true,
@@ -1483,6 +1666,10 @@
         potenciaW: DEFAULTS.potenciaW,
         cantidad: DEFAULTS.cantidad,
         diasMes: DEFAULTS.diasMes,
+        usarCalendario: DEFAULTS.usarCalendario,
+        calYear: DEFAULTS.calYear,
+        calMonth: DEFAULTS.calMonth,
+        selectedDays: [...DEFAULTS.selectedDays],
         plan: DEFAULTS.plan,
         puntaSlot: DEFAULTS.puntaSlot,
         conIva: DEFAULTS.conIva,
@@ -1501,6 +1688,16 @@
         inputPotenciaW: document.getElementById("inputPotenciaW"),
         inputCantidad: document.getElementById("inputCantidad"),
         inputDiasMes: document.getElementById("inputDiasMes"),
+
+        calendarMesTitulo: document.getElementById("calendarMesTitulo"),
+        btnMesAnterior: document.getElementById("btnMesAnterior"),
+        btnMesActual: document.getElementById("btnMesActual"),
+        btnMesSiguiente: document.getElementById("btnMesSiguiente"),
+        chkUsarCalendario: document.getElementById("chkUsarCalendario"),
+        btnMarcarTodosMes: document.getElementById("btnMarcarTodosMes"),
+        btnMarcarHabilesMes: document.getElementById("btnMarcarHabilesMes"),
+        calendarDiasGrid: document.getElementById("calendarDiasGrid"),
+        calendarResumenStats: document.getElementById("calendarResumenStats"),
 
         badgeTarifaActiva: document.getElementById("badgeTarifaActiva"),
         btnTarifaTRTH: document.getElementById("btnTarifaTRTH"),
@@ -1568,6 +1765,71 @@
         canvas: document.getElementById("graficoCostosCanvas"),
         badgeGraficoPlan: document.getElementById("badgeGraficoPlan")
       };
+
+      // Feriados fijos en Uruguay (MM-DD) + móviles conocidos (2025-2027)
+      const FIXED_FERIADOS_UY = new Set([
+        "01-01", // Año Nuevo
+        "01-06", // Día de Reyes
+        "05-01", // Día de los Trabajadores
+        "06-19", // Natalicio de Artigas
+        "07-18", // Jura de la Constitución
+        "08-25", // Declaratoria de la Independencia
+        "12-25"  // Navidad
+      ]);
+
+      const MOVABLE_FERIADOS_UY = new Set([
+        "2025-03-03", "2025-03-04", "2025-04-17", "2025-04-18",
+        "2026-02-16", "2026-02-17", "2026-04-02", "2026-04-03",
+        "2027-02-08", "2027-02-09", "2027-03-25", "2027-03-26"
+      ]);
+
+      function isHolidayUruguay(year, monthIndex, day) {
+        const mm = String(monthIndex + 1).padStart(2, "0");
+        const dd = String(day).padStart(2, "0");
+        const iso = `${year}-${mm}-${dd}`;
+        return FIXED_FERIADOS_UY.has(`${mm}-${dd}`) || MOVABLE_FERIADOS_UY.has(iso);
+      }
+
+      function getDaysInMonth(year, monthIndex) {
+        return new Date(year, monthIndex + 1, 0).getDate();
+      }
+
+      function initSelectedDaysForMonth(year, monthIndex, onlyHabiles) {
+        const totalDays = getDaysInMonth(year, monthIndex);
+        const days = [];
+        for (let d = 1; d <= totalDays; d++) {
+          const dow = new Date(year, monthIndex, d).getDay();
+          const isWknd = dow === 0 || dow === 6;
+          const isHol = isHolidayUruguay(year, monthIndex, d);
+          if (onlyHabiles && (isWknd || isHol)) continue;
+          days.push(d);
+        }
+        return days;
+      }
+
+      function getMonthDayBreakdown() {
+        const totalDays = getDaysInMonth(state.calYear, state.calMonth);
+        const selectedSet = new Set(state.selectedDays);
+        let activeCount = 0;
+        let activeHabilCount = 0;
+        let activeNoHabilCount = 0;
+
+        for (let d = 1; d <= totalDays; d++) {
+          if (!selectedSet.has(d)) continue;
+          activeCount++;
+          const dow = new Date(state.calYear, state.calMonth, d).getDay();
+          const isNoHabil = dow === 0 || dow === 6 || isHolidayUruguay(state.calYear, state.calMonth, d);
+          if (isNoHabil) activeNoHabilCount++;
+          else activeHabilCount++;
+        }
+
+        return {
+          totalDays,
+          activeCount,
+          activeHabilCount,
+          activeNoHabilCount
+        };
+      }
 
       function safeNum(val, fallback) {
         const n = parseFloat(val);
@@ -1685,6 +1947,20 @@
         const totalKw = (state.potenciaW * state.cantidad) / 1000;
         const llanoDesc = getLlanoDescription(state.puntaSlot);
 
+        // Si el calendario está activo, ponderamos el mes según días hábiles vs fines de semana/feriados marcados
+        const calInfo = getMonthDayBreakdown();
+        const useCalWeights = state.usarCalendario && calInfo.activeCount > 0;
+        const habilFactor = useCalWeights ? calInfo.activeHabilCount / calInfo.activeCount : 1;
+        const noHabilFactor = useCalWeights ? calInfo.activeNoHabilCount / calInfo.activeCount : 0;
+
+        // En fines de semana y feriados UTE no hay Punta: las horas de Punta pasan a Llano / Fuera de Punta
+        const effTrthPuntaH = state.horas.trthPunta * habilFactor;
+        const effTrthLlanoH = state.horas.trthLlano + state.horas.trthPunta * noHabilFactor;
+        const effTrthValleH = state.horas.trthValle;
+
+        const effTrdPuntaH = state.horas.trdPunta * habilFactor;
+        const effTrdFueraH = state.horas.trdFuera + state.horas.trdPunta * noHabilFactor;
+
         // 1. TRTH / TRT
         const trthSegments = [
           buildSegmentMetrics(
@@ -1692,17 +1968,17 @@
             "00:00–07:00 (todos los días)",
             "theme-emerald",
             state.tarifas.trthValle * mult,
-            totalKw * state.horas.trthValle,
-            state.horas.trthValle,
+            totalKw * effTrthValleH,
+            effTrthValleH,
             state.diasMes
           ),
           buildSegmentMetrics(
             "Llano",
-            llanoDesc,
+            llanoDesc + (useCalWeights ? " · incluye Punta no hábil" : ""),
             "theme-amber",
             state.tarifas.trthLlano * mult,
-            totalKw * state.horas.trthLlano,
-            state.horas.trthLlano,
+            totalKw * effTrthLlanoH,
+            effTrthLlanoH,
             state.diasMes
           ),
           buildSegmentMetrics(
@@ -1710,8 +1986,8 @@
             "4h hábiles (" + state.puntaSlot + ")",
             "theme-coral",
             state.tarifas.trthPunta * mult,
-            totalKw * state.horas.trthPunta,
-            state.horas.trthPunta,
+            totalKw * effTrthPuntaH,
+            effTrthPuntaH,
             state.diasMes
           )
         ];
@@ -1720,11 +1996,11 @@
         const trdSegments = [
           buildSegmentMetrics(
             "Fuera de Punta",
-            "Fuera de " + state.puntaSlot + " hábiles y fines de semana",
+            "Fuera de " + state.puntaSlot + " hábiles y fines de semana" + (useCalWeights ? " · incluye Punta no hábil" : ""),
             "theme-amber",
             state.tarifas.trdFuera * mult,
-            totalKw * state.horas.trdFuera,
-            state.horas.trdFuera,
+            totalKw * effTrdFueraH,
+            effTrdFueraH,
             state.diasMes
           ),
           buildSegmentMetrics(
@@ -1732,8 +2008,8 @@
             "4h hábiles (" + state.puntaSlot + ")",
             "theme-coral",
             state.tarifas.trdPunta * mult,
-            totalKw * state.horas.trdPunta,
-            state.horas.trdPunta,
+            totalKw * effTrdPuntaH,
+            effTrdPuntaH,
             state.diasMes
           )
         ];
@@ -1845,14 +2121,71 @@
 
         return {
           totalKw,
-          TRTH: sumPlan(trthSegments, state.horas.trthValle + state.horas.trthLlano + state.horas.trthPunta),
-          TRD: sumPlan(trdSegments, state.horas.trdFuera + state.horas.trdPunta),
+          TRTH: sumPlan(trthSegments, effTrthValleH + effTrthLlanoH + effTrthPuntaH),
+          TRD: sumPlan(trdSegments, effTrdFueraH + effTrdPuntaH),
           TRS: sumPlan(trsSegments, state.horas.trsUso)
         };
       }
 
+      function renderCalendar() {
+        const monthDate = new Date(state.calYear, state.calMonth, 1);
+        const monthLabel = monthDate.toLocaleDateString("es-UY", { month: "long", year: "numeric" });
+        dom.calendarMesTitulo.textContent = monthLabel;
+        dom.chkUsarCalendario.checked = state.usarCalendario;
+
+        const totalDays = getDaysInMonth(state.calYear, state.calMonth);
+        const firstDowMondayBased = (monthDate.getDay() + 6) % 7;
+        const selectedSet = new Set(state.selectedDays);
+
+        dom.calendarDiasGrid.innerHTML = "";
+        for (let i = 0; i < firstDowMondayBased; i++) {
+          const empty = document.createElement("div");
+          empty.className = "cal-day-empty";
+          dom.calendarDiasGrid.appendChild(empty);
+        }
+
+        for (let d = 1; d <= totalDays; d++) {
+          const dow = new Date(state.calYear, state.calMonth, d).getDay();
+          const isWknd = dow === 0 || dow === 6;
+          const isHol = isHolidayUruguay(state.calYear, state.calMonth, d);
+          const isActive = selectedSet.has(d);
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cal-day";
+          if (!isActive) btn.classList.add("inactive-day");
+          if (isWknd) btn.classList.add("is-weekend");
+          if (isHol) btn.classList.add("is-holiday");
+
+          const badgeText = isHol ? "Fer." : isWknd ? "Finde" : "Háb.";
+          btn.innerHTML = `<span>${d}</span><span class="cal-day-sub">${badgeText}</span>`;
+          btn.title = `Día ${d} (${isHol ? "Feriado UY" : isWknd ? "Fin de semana" : "Día hábil"}) — clic para alternar`;
+
+          btn.addEventListener("click", () => {
+            if (selectedSet.has(d)) {
+              selectedSet.delete(d);
+            } else {
+              selectedSet.add(d);
+            }
+            state.selectedDays = Array.from(selectedSet).sort((a, b) => a - b);
+            state.diasMes = Math.max(1, state.selectedDays.length);
+            dom.inputDiasMes.value = state.diasMes;
+            renderUI();
+          });
+
+          dom.calendarDiasGrid.appendChild(btn);
+        }
+
+        const stats = getMonthDayBreakdown();
+        dom.calendarResumenStats.innerHTML =
+          `<span>Marcados: <strong>${stats.activeCount}</strong> de ${stats.totalDays} días</span>` +
+          `<span>Hábiles (con Punta): <strong>${stats.activeHabilCount}</strong></span>` +
+          `<span>Fines de semana / feriados (sin Punta): <strong>${stats.activeNoHabilCount}</strong></span>`;
+      }
+
       function renderUI() {
         syncStateFromInputs();
+        renderCalendar();
         const calc = calculateAll();
         const llanoDesc = getLlanoDescription(state.puntaSlot);
 
@@ -2175,6 +2508,55 @@
 
       dom.selectEscalonesTrsModo.addEventListener("change", renderUI);
 
+      dom.chkUsarCalendario.addEventListener("change", (e) => {
+        state.usarCalendario = e.target.checked;
+        renderUI();
+      });
+
+      dom.btnMesAnterior.addEventListener("click", () => {
+        const prev = new Date(state.calYear, state.calMonth - 1, 1);
+        state.calYear = prev.getFullYear();
+        state.calMonth = prev.getMonth();
+        state.selectedDays = initSelectedDaysForMonth(state.calYear, state.calMonth, false);
+        state.diasMes = state.selectedDays.length;
+        dom.inputDiasMes.value = state.diasMes;
+        renderUI();
+      });
+
+      dom.btnMesSiguiente.addEventListener("click", () => {
+        const next = new Date(state.calYear, state.calMonth + 1, 1);
+        state.calYear = next.getFullYear();
+        state.calMonth = next.getMonth();
+        state.selectedDays = initSelectedDaysForMonth(state.calYear, state.calMonth, false);
+        state.diasMes = state.selectedDays.length;
+        dom.inputDiasMes.value = state.diasMes;
+        renderUI();
+      });
+
+      dom.btnMesActual.addEventListener("click", () => {
+        const now = new Date();
+        state.calYear = now.getFullYear();
+        state.calMonth = now.getMonth();
+        state.selectedDays = initSelectedDaysForMonth(state.calYear, state.calMonth, false);
+        state.diasMes = state.selectedDays.length;
+        dom.inputDiasMes.value = state.diasMes;
+        renderUI();
+      });
+
+      dom.btnMarcarTodosMes.addEventListener("click", () => {
+        state.selectedDays = initSelectedDaysForMonth(state.calYear, state.calMonth, false);
+        state.diasMes = state.selectedDays.length;
+        dom.inputDiasMes.value = state.diasMes;
+        renderUI();
+      });
+
+      dom.btnMarcarHabilesMes.addEventListener("click", () => {
+        state.selectedDays = initSelectedDaysForMonth(state.calYear, state.calMonth, true);
+        state.diasMes = Math.max(1, state.selectedDays.length);
+        dom.inputDiasMes.value = state.diasMes;
+        renderUI();
+      });
+
       let resizeTimer;
       window.addEventListener("resize", () => {
         clearTimeout(resizeTimer);
@@ -2183,6 +2565,7 @@
         }, 120);
       });
 
+      state.selectedDays = initSelectedDaysForMonth(state.calYear, state.calMonth, false);
       writeStateToInputs();
       renderUI();
     })();
