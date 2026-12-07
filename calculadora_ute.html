@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="Marcelo Pereyra" />
+  <title>Calculadora de Consumo Eléctrico — UTE Uruguay</title>
+  <style>
+    /* ==========================================================================
+       VARIABLES DE DISEÑO Y PALETA LUMINOSA UTE URUGUAY
+       ========================================================================== */
+    :root {
+      --bg-grad-start: #f4f7fb;
+      --bg-grad-end: #f4f7fb;
+      --ute-navy: #0055a5;
+      --ute-sky: #0095da;
+      --ute-ice: #e0f2fe;
+
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border-soft: #dbe3ee;
+      --border-input: #94a3b8;
+
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+
+      /* Colores por franja / escalón */
+      --emerald-accent: #059669;
+      --emerald-bg: #ecfdf5;
+      --emerald-border: #6ee7b7;
+      --emerald-text: #065f46;
+
+      --amber-accent: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-border: #fcd34d;
+      --amber-text: #92400e;
+
+      --coral-accent: #dc2626;
+      --coral-bg: #fef2f2;
+      --coral-border: #fca5a5;
+      --coral-text: #991b1b;
+
+      --indigo-accent: #4f46e5;
+      --indigo-bg: #eef2ff;
+      --indigo-border: #a5b4fc;
+      --indigo-text: #3730a3;
+
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+
+      --shadow-card: 0 4px 16px -4px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-elevated: 0 10px 25px -5px rgba(0, 85, 165, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f4f7fb;
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      max-width: 100vw;
+    }
+
+    /* ==========================================================================
+       ENCABEZADO SUPERIOR INSTITUCIONAL UTE
+       ========================================================================== */
+    .hero-header {
+      background: linear-gradient(120deg, var(--ute-navy) 0%, var(--ute-sky) 100%);
+      color: #ffffff;
+      padding: 24px 16px 36px;
+      box-shadow: var(--shadow-elevated);
+    }
+
+    .hero-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      max-width: 780px;
+    }
+
+    .ute-badge {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      color: var(--ute-navy);
+      border-radius: var(--radius-md);
+      padding: 8px 13px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+      flex-shrink: 0;
+    }
+
+    .ute-badge-main {
+      font-size: 18px;
+      line-height: 1.05;
+    }
+
+    .ute-badge-sub {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--ute-sky);
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(20px, 3vw, 28px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .hero-subtitle {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: #e0f2fe;
+      font-weight: 500;
+    }
+
+    /* Selector de IVA en encabezado */
+    .iva-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+    }
+
+    .iva-box-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #f0f9ff;
+    }
+
+    .iva-toggle {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .iva-btn {
+      border: none;
+      background: transparent;
+      color: #f8fafc;
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 8px 12px;
+      min-height: 38px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .iva-btn.active {
+      background: #ffffff;
+      color: var(--ute-navy);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
+    }
+
+    /* ==========================================================================
+       CONTENEDOR PRINCIPAL Y GRILLA
+       ========================================================================== */
+    .page-container {
+      max-width: 1240px;
+      margin: -18px auto 40px;
+      padding: 0 16px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* ==========================================================================
+       TARJETAS Y SECCIONES
+       ========================================================================== */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--ute-ice);
+      color: var(--ute-navy);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .pill-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--ute-ice);
+      color: var(--ute-navy);
+    }
+
+    /* ==========================================================================
+       CONTROLES DE ENTRADA: VISIBILIDAD Y ALTO CONTRASTE OBLIGATORIOS
+       ========================================================================== */
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .input-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="number"],
+    select {
+      display: block !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      width: 100%;
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+      -webkit-text-fill-color: #0f172a !important;
+      border: 1.5px solid #94a3b8 !important;
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 9px 54px 9px 11px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    select {
+      padding-right: 32px;
+      cursor: pointer;
+    }
+
+    input[type="number"].sm-input {
+      font-size: 14px;
+      padding: 8px 48px 8px 10px;
+    }
+
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--ute-sky) !important;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18);
+    }
+
+    .input-suffix {
+      position: absolute;
+      right: 11px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+      pointer-events: none;
+    }
+
+    /* Presets rápidos */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .preset-chip {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 12px;
+      min-height: 36px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      touch-action: manipulation;
+    }
+
+    .preset-chip:hover {
+      background: var(--ute-ice);
+      border-color: var(--ute-sky);
+      color: var(--ute-navy);
+    }
+
+    .preset-chip.active {
+      background: var(--ute-navy);
+      border-color: var(--ute-navy);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       SELECTOR DE TARIFA UTE Y HORARIO PUNTA
+       ========================================================================== */
+    .tariff-selector {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 540px) {
+      .tariff-selector {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tariff-btn {
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tariff-btn:hover {
+      border-color: var(--ute-sky);
+      background: #f0f9ff;
+    }
+
+    .tariff-btn.active {
+      border-color: var(--ute-navy);
+      background: linear-gradient(145deg, #eff6ff 0%, #e0f2fe 100%);
+      box-shadow: 0 0 0 2px rgba(0, 85, 165, 0.16);
+    }
+
+    .tariff-code {
+      display: block;
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--ute-navy);
+    }
+
+    .tariff-desc {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .punta-schedule-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .punta-slots {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 520px) {
+      .punta-slots {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .slot-btn {
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: var(--radius-sm);
+      padding: 10px 8px;
+      min-height: 42px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      touch-action: manipulation;
+    }
+
+    .slot-btn.active {
+      background: var(--coral-bg);
+      border-color: var(--coral-accent);
+      color: var(--coral-text);
+    }
+
+    .schedule-summary {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+    }
+
+    .schedule-summary strong {
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       BLOQUES DE REPARTO HORARIO Y TARIFAS ($/kWh) POR COLOR
+       ========================================================================== */
+    .band-row {
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      border: 1.5px solid #e2e8f0;
+      background: #ffffff;
+    }
+
+    .band-row.theme-emerald {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+    }
+
+    .band-row.theme-amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+    }
+
+    .band-row.theme-coral {
+      background: var(--coral-bg);
+      border-color: var(--coral-border);
+    }
+
+    .band-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .band-badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .theme-emerald .band-badge {
+      background: var(--emerald-accent);
+      color: #ffffff;
+    }
+
+    .theme-amber .band-badge {
+      background: var(--amber-accent);
+      color: #ffffff;
+    }
+
+    .theme-coral .band-badge {
+      background: var(--coral-accent);
+      color: #ffffff;
+    }
+
+    .theme-indigo {
+      background: var(--indigo-bg);
+      border-color: var(--indigo-border);
+    }
+
+    .theme-indigo .band-badge {
+      background: var(--indigo-accent);
+      color: #ffffff;
+    }
+
+    .band-window {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .tariff-edit-card {
+      border-radius: var(--radius-md);
+      padding: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+    }
+
+    .tariff-edit-card.theme-emerald {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+    }
+
+    .tariff-edit-card.theme-amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+    }
+
+    .tariff-edit-card.theme-coral {
+      background: var(--coral-bg);
+      border-color: var(--coral-border);
+    }
+
+    .tariff-edit-card.theme-indigo {
+      background: var(--indigo-bg);
+      border-color: var(--indigo-border);
+    }
+
+    .iva-pct-input {
+      width: 66px !important;
+      padding: 5px 8px !important;
+      font-size: 13px !important;
+      border-radius: 7px !important;
+      text-align: center;
+    }
+
+    .tariff-edit-card {
+      border-radius: var(--radius-md);
+      padding: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+    }
+
+    .tariff-edit-card.theme-emerald {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+    }
+
+    .tariff-edit-card.theme-amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+    }
+
+    .tariff-edit-card.theme-coral {
+      background: var(--coral-bg);
+      border-color: var(--coral-border);
+    }
+
+    .sub-section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin: 14px 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .helper-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: #f1f5f9;
+      padding: 8px 11px;
+    @media (max-width: 600px) {
+      .hero-header {
+        padding: 18px 12px 28px;
+      }
+
+      .page-container {
+        margin: -14px auto 32px;
+        padding: 0 10px;
+      }
+
+      .card {
+        padding: 14px;
+        border-radius: var(--radius-lg);
+      }
+
+      .iva-box {
+        width: 100%;
+      }
+
+      .iva-toggle {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      input[type="number"],
+      select,
+      input[type="number"].sm-input {
+        font-size: 16px !important;
+      }
+
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-card {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 11px;
+    }
+
+    .kpi-card.highlight {
+      background: linear-gradient(150deg, #eff6ff 0%, #e0f2fe 100%);
+      border-color: var(--ute-sky);
+    }
+
+    .kpi-period {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .kpi-money {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--text-primary);
+      margin: 3px 0 2px;
+    }
+
+    .kpi-card.highlight .kpi-money {
+      color: var(--ute-navy);
+    }
+
+    .kpi-kwh {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .detail-card {
+      border-radius: var(--radius-lg);
+      padding: 13px;
+      border: 1.5px solid #e2e8f0;
+      background: #ffffff;
+    }
+
+    .detail-card.theme-emerald {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+    }
+
+    .detail-card.theme-amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+    }
+
+    .detail-card.theme-coral {
+      background: var(--coral-bg);
+      border-color: var(--coral-border);
+    }
+
+    .detail-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .detail-name {
+      font-size: 14px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .detail-rate {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      color: #0f172a;
+    }
+
+    .detail-sub {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 10px;
+    }
+
+    .detail-rows {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+    }
+
+    .detail-metric {
+      font-size: 11.5px;
+    }
+
+    .detail-metric span {
+      display: block;
+      color: #475569;
+      font-weight: 700;
+      font-size: 10.5px;
+    }
+
+    .detail-metric strong {
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 12.5px;
+    }
+
+    /* ==========================================================================
+       TABLA COMPARATIVA Y GRÁFICO CANVAS
+       ========================================================================== */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      background: #ffffff;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: #1e293b;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    tr.active-plan-row td {
+      background: #eff6ff;
+      font-weight: 800;
+      color: var(--ute-navy);
+    }
+
+    .canvas-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 240px;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+    }
+
+    .footer-note {
+      margin-top: 12px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       ENCABEZADO SUPERIOR UTE URUGUAY
+       ======================================================================== -->
+  <header class="hero-header">
+    <div class="hero-inner">
+      <div class="brand-group">
+        <div class="ute-badge" aria-label="UTE Uruguay">
+          <span class="ute-badge-main">UTE</span>
+          <span class="ute-badge-sub">Uruguay</span>
+        </div>
+        <div>
+          <h1 class="hero-title">Calculadora de Consumo Eléctrico — UTE Uruguay</h1>
+          <p class="hero-subtitle">
+            Estimá energía (kWh) y costo ($ UYU) por hora, día, mes (30 días) y año (365 días) en TRTH/TRT, TRD y TRS. · Autor: Marcelo Pereyra
+          </p>
+        </div>
+      </div>
+
+      <div class="iva-box">
+        <span class="iva-box-label">Modo de impuestos (IVA)</span>
+        <div class="iva-toggle" role="group" aria-label="Selector de IVA">
+          <button type="button" id="btnSinIva" class="iva-btn">Sin IVA</button>
+          <button type="button" id="btnConIva" class="iva-btn active">Con IVA</button>
+          <input type="number" id="inputIvaPct" min="0" max="100" step="1" value="22" class="iva-pct-input" aria-label="Porcentaje de IVA" title="Porcentaje de IVA (%)" />
+          <span style="display:flex;align-items:center;padding-right:6px;font-size:12px;font-weight:800;color:#ffffff;">%</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       CONTENEDOR PRINCIPAL
+       ======================================================================== -->
+  <main class="page-container">
+    <div class="main-grid">
+      <!-- COLUMNA IZQUIERDA: ENTRADAS Y CONFIGURACIÓN -->
+      <div class="col-stack">
+        <!-- 1. Datos del electrodoméstico -->
+        <section class="card" aria-label="Datos del electrodoméstico">
+          <div class="card-header">
+            <h2 class="card-title"><span class="step-badge">1</span> Datos del electrodoméstico</h2>
+            <span class="pill-tag">Consumo y uso</span>
+          </div>
+
+          <div class="field-group">
+            <label for="selectPresetEquipo" class="field-label">Electrodoméstico de referencia</label>
+            <select id="selectPresetEquipo" aria-label="Presets rápidos de electrodomésticos">
+              <option value="Lámpara LED 10W|10|1|30|1|3|1">Lámpara LED 10W</option>
+              <option value="Televisor LED 60W|60|1|30|1|3|1">Televisor LED 60W</option>
+              <option value="Heladera 120W|120|1|30|8|12|4">Heladera 120W</option>
+              <option value="PC Escritorio 250W|250|1|30|1|3|1">PC Escritorio 250W</option>
+              <option value="Aire Acondicionado 1200W|1200|1|30|2|4|2">Aire Acondicionado 1200W</option>
+              <option value="Calefón 1500W|1500|1|30|2|1|0.5">Calefón 1500W</option>
+            </select>
+          </div>
+
+          <div class="preset-row" id="presetChips">
+            <button type="button" class="preset-chip" data-preset="Lámpara LED 10W|10|1|30|1|3|1">Lámpara LED 10W</button>
+            <button type="button" class="preset-chip active" data-preset="Televisor LED 60W|60|1|30|1|3|1">Televisor LED 60W</button>
+            <button type="button" class="preset-chip" data-preset="Heladera 120W|120|1|30|8|12|4">Heladera 120W</button>
+            <button type="button" class="preset-chip" data-preset="PC Escritorio 250W|250|1|30|1|3|1">PC Escritorio 250W</button>
+            <button type="button" class="preset-chip" data-preset="Aire Acondicionado 1200W|1200|1|30|2|4|2">Aire Acondicionado 1200W</button>
+            <button type="button" class="preset-chip" data-preset="Calefón 1500W|1500|1|30|2|1|0.5">Calefón 1500W</button>
+          </div>
+
+          <div class="grid-3" style="margin-top: 14px;">
+            <div>
+              <label for="inputPotenciaW" class="field-label">Potencia</label>
+              <div class="input-box">
+                <input type="number" id="inputPotenciaW" min="1" max="50000" step="1" value="60" />
+                <span class="input-suffix">W</span>
+              </div>
+            </div>
+
+            <div>
+              <label for="inputCantidad" class="field-label">Cantidad</label>
+              <div class="input-box">
+                <input type="number" id="inputCantidad" min="1" max="200" step="1" value="1" />
+                <span class="input-suffix">un.</span>
+              </div>
+            </div>
+
+            <div>
+              <label for="inputDiasMes" class="field-label">Días de uso al mes</label>
+              <div class="input-box">
+                <input type="number" id="inputDiasMes" min="1" max="31" step="1" value="30" />
+                <span class="input-suffix">días</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Tarifa UTE y Horario Punta -->
+        <section class="card" aria-label="Tarifa UTE y Horario Punta">
+          <div class="card-header">
+            <h2 class="card-title"><span class="step-badge">2</span> Tarifa UTE y Horario Punta</h2>
+            <span id="badgeTarifaActiva" class="pill-tag">TRTH / TRT</span>
+          </div>
+
+          <div class="tariff-selector" role="group" aria-label="Seleccionar tarifa UTE">
+            <button type="button" id="btnTarifaTRTH" class="tariff-btn active" data-plan="TRTH">
+              <span class="tariff-code">TRTH / TRT</span>
+              <span class="tariff-desc">Triple Horario: Valle, Llano, Punta</span>
+            </button>
+            <button type="button" id="btnTarifaTRD" class="tariff-btn" data-plan="TRD">
+              <span class="tariff-code">TRD</span>
+              <span class="tariff-desc">Doble Horario: Fuera de Punta y Punta</span>
+            </button>
+            <button type="button" id="btnTarifaTRS" class="tariff-btn" data-plan="TRS">
+              <span class="tariff-code">TRS</span>
+              <span class="tariff-desc">Simple Residencial: 3 escalones kWh</span>
+            </button>
+          </div>
+
+          <div id="bloquePuntaBox" class="punta-schedule-box">
+            <span class="field-label" style="margin-bottom: 4px;">
+              Bloque de Horario Punta (4 horas consecutivas entre 17:00 y 23:00 en días hábiles — UTE Uruguay)
+            </span>
+            <div class="punta-slots" role="group" aria-label="Bloque de horario punta">
+              <button type="button" class="slot-btn" data-punta="17:00–21:00">17:00–21:00</button>
+              <button type="button" class="slot-btn active" data-punta="18:00–22:00">18:00–22:00</button>
+              <button type="button" class="slot-btn" data-punta="19:00–23:00">19:00–23:00</button>
+            </div>
+
+            <div id="resumenFranjasUte" class="schedule-summary">
+              <strong>Días hábiles (18:00–22:00):</strong> Valle 00:00–07:00 (7h) · Punta 18:00–22:00 (4h) · Llano 07:00–18:00 y 22:00–24:00 (13h).<br />
+              <strong>Fines de semana y feriados UTE:</strong> No aplica Punta; Valle 00:00–07:00 (7h) y Llano 07:00–24:00 (17h).
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Reparto de uso (horas) y Tarifas ($/kWh) EXCLUSIVAS DEL PLAN SELECCIONADO -->
+        <section class="card" aria-label="Reparto de uso y tarifas">
+          <div class="card-header">
+            <h2 class="card-title"><span class="step-badge">3</span> Reparto de uso (horas) y tarifas ($/kWh)</h2>
+            <span id="badgeModoImpuesto" class="pill-tag">Base Sin IVA</span>
+          </div>
+
+          <!-- Horas de uso EXCLUSIVAS del plan seleccionado -->
+          <div class="sub-section-title">
+            <span id="tituloHorasPlan">Reparto de uso diario — TRTH / TRT</span>
+            <button type="button" id="btnResetHoras" class="btn-ghost-sm">Restablecer horas</button>
+          </div>
+
+          <!-- Solo visible cuando plan === "TRTH" -->
+          <div id="horasTrthBox">
+            <div class="band-row theme-emerald">
+              <div class="band-head">
+                <span class="band-badge">Valle</span>
+                <span id="ventValleTrth" class="band-window">00:00–07:00 (todos los días)</span>
+              </div>
+              <div class="input-box">
+                <input type="number" id="horasTrthValle" min="0" max="24" step="0.25" value="1" class="sm-input" />
+                <span class="input-suffix">h/día</span>
+              </div>
+            </div>
+
+            <div class="band-row theme-amber">
+              <div class="band-head">
+                <span class="band-badge">Llano</span>
+                <span id="ventLlanoTrth" class="band-window">07:00–18:00 y 22:00–24:00 hábiles; fin de semana 07:00–24:00</span>
+              </div>
+              <div class="input-box">
+                <input type="number" id="horasTrthLlano" min="0" max="24" step="0.25" value="3" class="sm-input" />
+                <span class="input-suffix">h/día</span>
+              </div>
+            </div>
+
+            <div class="band-row theme-coral">
+              <div class="band-head">
+                <span class="band-badge">Punta</span>
+                <span id="ventPuntaTrth" class="band-window">4h hábiles (18:00–22:00)</span>
+              </div>
+              <div class="input-box">
+                <input type="number" id="horasTrthPunta" min="0" max="24" step="0.25" value="1" class="sm-input" />
+                <span class="input-suffix">h/día</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Solo visible cuando plan === "TRD" -->
+          <div id="horasTrdBox" style="display: none;">
+            <div class="band-row theme-amber">
+              <div class="band-head">
+                <span class="band-badge">Fuera de Punta</span>
+                <span id="ventFueraTrd" class="band-window">Fuera de 18:00–22:00 hábiles y todo fin de semana/feriado</span>
+              </div>
+              <div class="input-box">
+                <input type="number" id="horasTrdFuera" min="0" max="24" step="0.25" value="4" class="sm-input" />
+                <span class="input-suffix">h/día</span>
+              </div>
+            </div>
+
+            <div class="band-row theme-coral">
+              <div class="band-head">
+                <span class="band-badge">Punta</span>
+                <span id="ventPuntaTrd" class="band-window">4h hábiles (18:00–22:00)</span>
+              </div>
+              <div class="input-box">
+                <input type="number" id="horasTrdPunta" min="0" max="24" step="0.25" value="1" class="sm-input" />
+                <span class="input-suffix">h/día</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Solo visible cuando plan === "TRS" -->
+          <div id="horasTrsBox" style="display: none;">
+            <div class="band-row theme-indigo">
+              <div class="band-head">
+                <span class="band-badge">Uso diario y escalón mensual TRS</span>
+                <span class="band-window">Escalones: 1–100, 101–600 y 601+ kWh/mes</span>
+              </div>
+              <div class="grid-2" style="gap: 8px; margin-bottom: 8px;">
+                <div>
+                  <label for="horasTrsUso" class="field-label">Horas diarias de uso</label>
+                  <div class="input-box">
+                    <input type="number" id="horasTrsUso" min="0" max="24" step="0.25" value="5" class="sm-input" />
+                    <span class="input-suffix">h/día</span>
+                  </div>
+                </div>
+                <div>
+                  <label for="baseHogarTrs" class="field-label">Consumo base hogar</label>
+                  <div class="input-box">
+                    <input type="number" id="baseHogarTrs" min="0" max="5000" step="5" value="60" class="sm-input" />
+                    <span class="input-suffix">kWh/mes</span>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <label for="selectEscalonesTrsModo" class="field-label">Criterio de aplicación de escalones TRS</label>
+                <select id="selectEscalonesTrsModo" aria-label="Criterio de escalones TRS">
+                  <option value="progresivo">Progresivo según consumo base del hogar + consumo del equipo</option>
+                  <option value="solo_equipo">Progresivo solo por consumo mensual del equipo</option>
+                  <option value="tramo_1">Aplicar todo el consumo en Escalón 1 (1–100 kWh)</option>
+                  <option value="tramo_2">Aplicar todo el consumo en Escalón 2 (101–600 kWh)</option>
+                  <option value="tramo_3">Aplicar todo el consumo en Escalón 3 (601+ kWh)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="helper-bar">
+            <span id="resumenHorasPlan">Horas TRTH / TRT: 5,00 h/día</span>
+            <span id="resumenKwhPlan">Consumo: 0,300 kWh/día · 9,000 kWh/mes</span>
+          </div>
+
+          <!-- Tarifas ($/kWh) EXCLUSIVAS del plan seleccionado -->
+          <div class="sub-section-title" style="margin-top: 16px;">
+            <span id="tituloTarifasPlan">Tarifas unitarias ($/kWh) — TRTH / TRT</span>
+            <button type="button" id="btnResetTarifas" class="btn-ghost-sm">Restablecer tarifas</button>
+          </div>
+
+          <!-- Solo visible cuando plan === "TRTH" -->
+          <div id="tarifasTrthBox" class="grid-3">
+            <div class="tariff-edit-card theme-emerald">
+              <label for="rateTrthValle" class="field-label">Valle ($/kWh)</label>
+              <div class="input-box">
+                <input type="number" id="rateTrthValle" min="0" max="200" step="0.001" value="2.443" class="sm-input" />
+                <span class="input-suffix">$/kWh</span>
+              </div>
+            </div>
+
+            <div class="tariff-edit-card theme-amber">
+              <label for="rateTrthLlano" class="field-label">Llano ($/kWh)</label>
+              <div class="input-box">
+                <input type="number" id="rateTrthLlano" min="0" max="200" step="0.001" value="5.172" class="sm-input" />
+                <span class="input-suffix">$/kWh</span>
+              </div>
+            </div>
+
+            <div class="tariff-edit-card theme-coral">
+              <label for="rateTrthPunta" class="field-label">Punta ($/kWh)</label>
+              <div class="input-box">
+                <input type="number" id="rateTrthPunta" min="0" max="200" step="0.001" value="12.034" class="sm-input" />
+                <span class="input-suffix">$/kWh</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Solo visible cuando plan === "TRD" -->
+          <div id="tarifasTrdBox" class="grid-2" style="display: none;">
+            <div class="tariff-edit-card theme-amber">
+              <label for="rateTrdFuera" class="field-label">Fuera de Punta ($/kWh)</label>
+              <div class="input-box">
+                <input type="number" id="rateTrdFuera" min="0" max="200" step="0.001" value="4.771" class="sm-input" />
+                <span class="input-suffix">$/kWh</span>
+              </div>
+            </div>
+
+            <div class="tariff-edit-card theme-coral">
+              <label for="rateTrdPunta" class="field-label">Punta ($/kWh)</label>
+              <div class="input-box">
+                <input type="number" id="rateTrdPunta" min="0" max="200" step="0.001" value="12.034" class="sm-input" />
+                <span class="input-suffix">$/kWh</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Solo visible cuando plan === "TRS" -->
+          <div id="tarifasTrsBox" class="grid-3" style="display: none;">
+            <div class="tariff-edit-card theme-emerald">
+              <label for="rateTrs1" class="field-label">Escalón 1 (1–100 kWh)</label>
+              <div class="input-box">
+                <input type="number" id="rateTrs1" min="0" max="200" step="0.001" value="6.744" class="sm-input" />
+                <span class="input-suffix">$/kWh</span>
+              </div>
+            </div>
+
+            <div class="tariff-edit-card theme-amber">
+              <label for="rateTrs2" class="field-label">Escalón 2 (101–600 kWh)</label>
+              <div class="input-box">
+                <input type="number" id="rateTrs2" min="0" max="200" step="0.001" value="8.452" class="sm-input" />
+                <span class="input-suffix">$/kWh</span>
+              </div>
+            </div>
+
+            <div class="tariff-edit-card theme-coral">
+              <label for="rateTrs3" class="field-label">Escalón 3 (601+ kWh)</label>
+              <div class="input-box">
+                <input type="number" id="rateTrs3" min="0" max="200" step="0.001" value="10.539" class="sm-input" />
+                <span class="input-suffix">$/kWh</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- COLUMNA DERECHA: RESULTADOS, DESGLOSE, COMPARATIVA Y GRÁFICO -->
+      <div class="col-stack">
+        <!-- Resumen consolidado -->
+        <section class="card" aria-label="Resumen consolidado">
+          <div class="card-header">
+            <h2 id="tituloResumenPlan" class="card-title">Resumen consolidado — TRTH / TRT</h2>
+            <span id="subtituloEquipo" class="pill-tag">1 × Lámpara LED 60W (60 W)</span>
+          </div>
+
+          <div class="summary-kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-period">Por hora</div>
+              <div id="kpiCostoHora" class="kpi-money">$ 0,00</div>
+              <div id="kpiKwhHora" class="kpi-kwh">0,060 kWh</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-period">Por día</div>
+              <div id="kpiCostoDia" class="kpi-money">$ 0,00</div>
+              <div id="kpiKwhDia" class="kpi-kwh">0,300 kWh</div>
+            </div>
+
+            <div class="kpi-card highlight">
+              <div class="kpi-period">Por mes (30 días)</div>
+              <div id="kpiCostoMes" class="kpi-money">$ 0,00</div>
+              <div id="kpiKwhMes" class="kpi-kwh">9,000 kWh</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-period">Por año (365 días)</div>
+              <div id="kpiCostoAno" class="kpi-money">$ 0,00</div>
+              <div id="kpiKwhAno" class="kpi-kwh">109,50 kWh</div>
+            </div>
+          </div>
+
+          <div class="sub-section-title" style="margin-top: 4px;">
+            <span>Detalle por franja horaria / escalón (Hora, Día, Mes 30d, Año 365d)</span>
+          </div>
+
+          <div id="contenedorTarjetasDetalle" class="breakdown-grid"></div>
+        </section>
+
+        <!-- Tabla comparativa entre planes -->
+        <section class="card" aria-label="Comparativa entre tarifas UTE">
+          <div class="card-header">
+            <h2 class="card-title">Comparativa entre TRTH / TRT, TRD y TRS</h2>
+            <span class="pill-tag">Mes 30 días · Año 365 días</span>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tarifa</th>
+                  <th>Por hora</th>
+                  <th>Por día</th>
+                  <th>Mes (30 días)</th>
+                  <th>Año (365 días)</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyComparativa"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Gráfico de barras en Canvas -->
+        <section class="card" aria-label="Gráfico comparativo de costos">
+          <div class="card-header">
+            <h2 class="card-title">Gráfico comparativo por tramo / escalón ($ UYU)</h2>
+            <span id="badgeGraficoPlan" class="pill-tag">Mes (30 días) y Año (365 días)</span>
+          </div>
+
+          <div class="canvas-box">
+            <canvas id="graficoCostosCanvas"></canvas>
+            <div class="chart-legend">
+              <span class="legend-item">
+                <span class="legend-dot" style="background: #059669;"></span>
+                Valle / Fuera de Punta / Escalón 1 (1–100 kWh)
+              </span>
+              <span class="legend-item">
+                <span class="legend-dot" style="background: #d97706;"></span>
+                Llano / Escalón 2 (101–600 kWh)
+              </span>
+              <span class="legend-item">
+                <span class="legend-dot" style="background: #e11d48;"></span>
+                Punta / Escalón 3 (601+ kWh)
+              </span>
+            </div>
+          </div>
+
+          <p class="footer-note">
+            Nota: En Uruguay, los días hábiles aplican el bloque Punta de 4 horas seleccionado entre 17:00 y 23:00; los sábados, domingos y feriados nacionales no tienen franja Punta (Valle 00:00–07:00 y Llano 07:00–24:00). Podés editar cualquier tarifa unitaria ($/kWh) según tu pliego o factura UTE. · Autor: <strong>Marcelo Pereyra</strong>
+          </p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const IVA_RATE = 0.22;
+
+      const DEFAULTS = {
+        nombre: "Televisor LED 60W",
+        potenciaW: 60,
+        cantidad: 1,
+        diasMes: 30,
+        plan: "TRTH",
+        puntaSlot: "18:00–22:00",
+        conIva: true,
+        ivaPct: 22,
+        trsModo: "progresivo",
+        horas: {
+          trthValle: 1,
+          trthLlano: 3,
+          trthPunta: 1,
+          trdFuera: 4,
+          trdPunta: 1,
+          trsUso: 5,
+          trsBaseKwh: 60
+        },
+        tarifas: {
+          trthValle: 2.443,
+          trthLlano: 5.172,
+          trthPunta: 12.034,
+          trdFuera: 4.771,
+          trdPunta: 12.034,
+          trs1: 6.744,
+          trs2: 8.452,
+          trs3: 10.539
+        }
+      };
+
+      const state = {
+        nombre: DEFAULTS.nombre,
+        potenciaW: DEFAULTS.potenciaW,
+        cantidad: DEFAULTS.cantidad,
+        diasMes: DEFAULTS.diasMes,
+        plan: DEFAULTS.plan,
+        puntaSlot: DEFAULTS.puntaSlot,
+        conIva: DEFAULTS.conIva,
+        ivaPct: DEFAULTS.ivaPct,
+        trsModo: DEFAULTS.trsModo,
+        horas: { ...DEFAULTS.horas },
+        tarifas: { ...DEFAULTS.tarifas }
+      };
+
+      const dom = {
+        btnSinIva: document.getElementById("btnSinIva"),
+        btnConIva: document.getElementById("btnConIva"),
+        inputIvaPct: document.getElementById("inputIvaPct"),
+        selectPresetEquipo: document.getElementById("selectPresetEquipo"),
+        presetChips: document.getElementById("presetChips"),
+        inputPotenciaW: document.getElementById("inputPotenciaW"),
+        inputCantidad: document.getElementById("inputCantidad"),
+        inputDiasMes: document.getElementById("inputDiasMes"),
+
+        badgeTarifaActiva: document.getElementById("badgeTarifaActiva"),
+        btnTarifaTRTH: document.getElementById("btnTarifaTRTH"),
+        btnTarifaTRD: document.getElementById("btnTarifaTRD"),
+        btnTarifaTRS: document.getElementById("btnTarifaTRS"),
+        bloquePuntaBox: document.getElementById("bloquePuntaBox"),
+        slotBtns: Array.from(document.querySelectorAll(".slot-btn")),
+        resumenFranjasUte: document.getElementById("resumenFranjasUte"),
+
+        badgeModoImpuesto: document.getElementById("badgeModoImpuesto"),
+        tituloHorasPlan: document.getElementById("tituloHorasPlan"),
+        tituloTarifasPlan: document.getElementById("tituloTarifasPlan"),
+        btnResetHoras: document.getElementById("btnResetHoras"),
+        btnResetTarifas: document.getElementById("btnResetTarifas"),
+
+        horasTrthBox: document.getElementById("horasTrthBox"),
+        horasTrdBox: document.getElementById("horasTrdBox"),
+        horasTrsBox: document.getElementById("horasTrsBox"),
+
+        tarifasTrthBox: document.getElementById("tarifasTrthBox"),
+        tarifasTrdBox: document.getElementById("tarifasTrdBox"),
+        tarifasTrsBox: document.getElementById("tarifasTrsBox"),
+
+        ventValleTrth: document.getElementById("ventValleTrth"),
+        ventLlanoTrth: document.getElementById("ventLlanoTrth"),
+        ventPuntaTrth: document.getElementById("ventPuntaTrth"),
+        ventFueraTrd: document.getElementById("ventFueraTrd"),
+        ventPuntaTrd: document.getElementById("ventPuntaTrd"),
+
+        horasTrthValle: document.getElementById("horasTrthValle"),
+        horasTrthLlano: document.getElementById("horasTrthLlano"),
+        horasTrthPunta: document.getElementById("horasTrthPunta"),
+        horasTrdFuera: document.getElementById("horasTrdFuera"),
+        horasTrdPunta: document.getElementById("horasTrdPunta"),
+        horasTrsUso: document.getElementById("horasTrsUso"),
+        baseHogarTrs: document.getElementById("baseHogarTrs"),
+        selectEscalonesTrsModo: document.getElementById("selectEscalonesTrsModo"),
+
+        resumenHorasPlan: document.getElementById("resumenHorasPlan"),
+        resumenKwhPlan: document.getElementById("resumenKwhPlan"),
+
+        rateTrthValle: document.getElementById("rateTrthValle"),
+        rateTrthLlano: document.getElementById("rateTrthLlano"),
+        rateTrthPunta: document.getElementById("rateTrthPunta"),
+        rateTrdFuera: document.getElementById("rateTrdFuera"),
+        rateTrdPunta: document.getElementById("rateTrdPunta"),
+        rateTrs1: document.getElementById("rateTrs1"),
+        rateTrs2: document.getElementById("rateTrs2"),
+        rateTrs3: document.getElementById("rateTrs3"),
+
+        tituloResumenPlan: document.getElementById("tituloResumenPlan"),
+        subtituloEquipo: document.getElementById("subtituloEquipo"),
+
+        kpiCostoHora: document.getElementById("kpiCostoHora"),
+        kpiKwhHora: document.getElementById("kpiKwhHora"),
+        kpiCostoDia: document.getElementById("kpiCostoDia"),
+        kpiKwhDia: document.getElementById("kpiKwhDia"),
+        kpiCostoMes: document.getElementById("kpiCostoMes"),
+        kpiKwhMes: document.getElementById("kpiKwhMes"),
+        kpiCostoAno: document.getElementById("kpiCostoAno"),
+        kpiKwhAno: document.getElementById("kpiKwhAno"),
+
+        contenedorTarjetasDetalle: document.getElementById("contenedorTarjetasDetalle"),
+        tbodyComparativa: document.getElementById("tbodyComparativa"),
+        canvas: document.getElementById("graficoCostosCanvas"),
+        badgeGraficoPlan: document.getElementById("badgeGraficoPlan")
+      };
+
+      function safeNum(val, fallback) {
+        const n = parseFloat(val);
+        return Number.isFinite(n) && n >= 0 ? n : fallback;
+      }
+
+      function fmtMoney(val) {
+        return "$ " + (Number.isFinite(val) ? val : 0).toLocaleString("es-UY", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function fmtKwh(val, decimals) {
+        const d = typeof decimals === "number" ? decimals : 3;
+        return (Number.isFinite(val) ? val : 0).toLocaleString("es-UY", {
+          minimumFractionDigits: d,
+          maximumFractionDigits: d
+        }) + " kWh";
+      }
+
+      function fmtHours(val) {
+        return (Number.isFinite(val) ? val : 0).toLocaleString("es-UY", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        }) + " h/día";
+      }
+
+      function getLlanoDescription(slot) {
+        if (slot === "17:00–21:00") return "07:00–17:00 y 21:00–24:00 hábiles; fin de semana 07:00–24:00";
+        if (slot === "19:00–23:00") return "07:00–19:00 y 23:00–24:00 hábiles; fin de semana 07:00–24:00";
+        return "07:00–18:00 y 22:00–24:00 hábiles; fin de semana 07:00–24:00";
+      }
+
+      function syncStateFromInputs() {
+        state.potenciaW = Math.max(0, safeNum(dom.inputPotenciaW.value, DEFAULTS.potenciaW));
+        state.cantidad = Math.max(1, Math.round(safeNum(dom.inputCantidad.value, DEFAULTS.cantidad)));
+        state.diasMes = Math.min(31, Math.max(1, Math.round(safeNum(dom.inputDiasMes.value, DEFAULTS.diasMes))));
+        state.ivaPct = Math.min(100, Math.max(0, safeNum(dom.inputIvaPct.value, DEFAULTS.ivaPct)));
+        state.trsModo = dom.selectEscalonesTrsModo.value || DEFAULTS.trsModo;
+
+        state.horas.trthValle = safeNum(dom.horasTrthValle.value, DEFAULTS.horas.trthValle);
+        state.horas.trthLlano = safeNum(dom.horasTrthLlano.value, DEFAULTS.horas.trthLlano);
+        state.horas.trthPunta = safeNum(dom.horasTrthPunta.value, DEFAULTS.horas.trthPunta);
+        state.horas.trdFuera = safeNum(dom.horasTrdFuera.value, DEFAULTS.horas.trdFuera);
+        state.horas.trdPunta = safeNum(dom.horasTrdPunta.value, DEFAULTS.horas.trdPunta);
+        state.horas.trsUso = safeNum(dom.horasTrsUso.value, DEFAULTS.horas.trsUso);
+        state.horas.trsBaseKwh = safeNum(dom.baseHogarTrs.value, DEFAULTS.horas.trsBaseKwh);
+
+        state.tarifas.trthValle = safeNum(dom.rateTrthValle.value, DEFAULTS.tarifas.trthValle);
+        state.tarifas.trthLlano = safeNum(dom.rateTrthLlano.value, DEFAULTS.tarifas.trthLlano);
+        state.tarifas.trthPunta = safeNum(dom.rateTrthPunta.value, DEFAULTS.tarifas.trthPunta);
+        state.tarifas.trdFuera = safeNum(dom.rateTrdFuera.value, DEFAULTS.tarifas.trdFuera);
+        state.tarifas.trdPunta = safeNum(dom.rateTrdPunta.value, DEFAULTS.tarifas.trdPunta);
+        state.tarifas.trs1 = safeNum(dom.rateTrs1.value, DEFAULTS.tarifas.trs1);
+        state.tarifas.trs2 = safeNum(dom.rateTrs2.value, DEFAULTS.tarifas.trs2);
+        state.tarifas.trs3 = safeNum(dom.rateTrs3.value, DEFAULTS.tarifas.trs3);
+      }
+
+      function writeStateToInputs() {
+        dom.inputPotenciaW.value = state.potenciaW;
+        dom.inputCantidad.value = state.cantidad;
+        dom.inputDiasMes.value = state.diasMes;
+        dom.inputIvaPct.value = state.ivaPct;
+        dom.selectEscalonesTrsModo.value = state.trsModo;
+
+        dom.horasTrthValle.value = state.horas.trthValle;
+        dom.horasTrthLlano.value = state.horas.trthLlano;
+        dom.horasTrthPunta.value = state.horas.trthPunta;
+        dom.horasTrdFuera.value = state.horas.trdFuera;
+        dom.horasTrdPunta.value = state.horas.trdPunta;
+        dom.horasTrsUso.value = state.horas.trsUso;
+        dom.baseHogarTrs.value = state.horas.trsBaseKwh;
+
+        dom.rateTrthValle.value = state.tarifas.trthValle;
+        dom.rateTrthLlano.value = state.tarifas.trthLlano;
+        dom.rateTrthPunta.value = state.tarifas.trthPunta;
+        dom.rateTrdFuera.value = state.tarifas.trdFuera;
+        dom.rateTrdPunta.value = state.tarifas.trdPunta;
+        dom.rateTrs1.value = state.tarifas.trs1;
+        dom.rateTrs2.value = state.tarifas.trs2;
+        dom.rateTrs3.value = state.tarifas.trs3;
+      }
+
+      function buildSegmentMetrics(name, windowText, themeClass, rateWithTax, kwhDay, hoursDay, daysMes) {
+        const kwhHour = hoursDay > 0 ? kwhDay / hoursDay : 0;
+        const kwhMonth30 = kwhDay * 30;
+        const kwhYear365 = kwhDay * 365;
+
+        const costHour = kwhHour * rateWithTax;
+        const costDay = kwhDay * rateWithTax;
+        const costMonth30 = kwhMonth30 * rateWithTax;
+        const costYear365 = kwhYear365 * rateWithTax;
+
+        return {
+          name,
+          windowText,
+          themeClass,
+          rateWithTax,
+          hoursDay,
+          kwhHour,
+          kwhDay,
+          kwhMonth30,
+          kwhYear365,
+          costHour,
+          costDay,
+          costMonth30,
+          costYear365,
+          activeDaysMes: daysMes
+        };
+      }
+
+      function calculateAll() {
+        const mult = state.conIva ? 1 + state.ivaPct / 100 : 1;
+        const totalKw = (state.potenciaW * state.cantidad) / 1000;
+        const llanoDesc = getLlanoDescription(state.puntaSlot);
+
+        // 1. TRTH / TRT
+        const trthSegments = [
+          buildSegmentMetrics(
+            "Valle",
+            "00:00–07:00 (todos los días)",
+            "theme-emerald",
+            state.tarifas.trthValle * mult,
+            totalKw * state.horas.trthValle,
+            state.horas.trthValle,
+            state.diasMes
+          ),
+          buildSegmentMetrics(
+            "Llano",
+            llanoDesc,
+            "theme-amber",
+            state.tarifas.trthLlano * mult,
+            totalKw * state.horas.trthLlano,
+            state.horas.trthLlano,
+            state.diasMes
+          ),
+          buildSegmentMetrics(
+            "Punta",
+            "4h hábiles (" + state.puntaSlot + ")",
+            "theme-coral",
+            state.tarifas.trthPunta * mult,
+            totalKw * state.horas.trthPunta,
+            state.horas.trthPunta,
+            state.diasMes
+          )
+        ];
+
+        // 2. TRD
+        const trdSegments = [
+          buildSegmentMetrics(
+            "Fuera de Punta",
+            "Fuera de " + state.puntaSlot + " hábiles y fines de semana",
+            "theme-amber",
+            state.tarifas.trdFuera * mult,
+            totalKw * state.horas.trdFuera,
+            state.horas.trdFuera,
+            state.diasMes
+          ),
+          buildSegmentMetrics(
+            "Punta",
+            "4h hábiles (" + state.puntaSlot + ")",
+            "theme-coral",
+            state.tarifas.trdPunta * mult,
+            totalKw * state.horas.trdPunta,
+            state.horas.trdPunta,
+            state.diasMes
+          )
+        ];
+
+        // 3. TRS según criterio seleccionado
+        const trsKwhDay = totalKw * state.horas.trsUso;
+        const trsKwhMonth = trsKwhDay * 30;
+        let kwhTier1Month = 0;
+        let kwhTier2Month = 0;
+        let kwhTier3Month = 0;
+
+        const overlap = (a1, a2, b1, b2) => Math.max(0, Math.min(a2, b2) - Math.max(a1, b1));
+
+        if (state.trsModo === "tramo_1") {
+          kwhTier1Month = trsKwhMonth;
+        } else if (state.trsModo === "tramo_2") {
+          kwhTier2Month = trsKwhMonth;
+        } else if (state.trsModo === "tramo_3") {
+          kwhTier3Month = trsKwhMonth;
+        } else if (state.trsModo === "solo_equipo") {
+          kwhTier1Month = overlap(0, trsKwhMonth, 0, 100);
+          kwhTier2Month = overlap(0, trsKwhMonth, 100, 600);
+          kwhTier3Month = overlap(0, trsKwhMonth, 600, Infinity);
+        } else {
+          const baseStart = state.horas.trsBaseKwh;
+          const baseEnd = baseStart + trsKwhMonth;
+          kwhTier1Month = overlap(baseStart, baseEnd, 0, 100);
+          kwhTier2Month = overlap(baseStart, baseEnd, 100, 600);
+          kwhTier3Month = overlap(baseStart, baseEnd, 600, Infinity);
+        }
+
+        const makeTrsTier = (label, rangeDesc, themeClass, kwhM, unitRateWithTax) => {
+          const kwhD = kwhM / 30;
+          const kwhH = state.horas.trsUso > 0 ? kwhD / state.horas.trsUso : 0;
+          const kwhY = kwhD * 365;
+          const costM = kwhM * unitRateWithTax;
+          const costD = costM / 30;
+          const costY = costD * 365;
+          const costH = kwhH * unitRateWithTax;
+          return {
+            name: label,
+            windowText: rangeDesc,
+            themeClass,
+            rateWithTax: unitRateWithTax,
+            hoursDay: state.horas.trsUso,
+            kwhHour: kwhH,
+            kwhDay: kwhD,
+            kwhMonth30: kwhM,
+            kwhYear365: kwhY,
+            costHour: costH,
+            costDay: costD,
+            costMonth30: costM,
+            costYear365: costY
+          };
+        };
+
+        const trsSegments = [
+          makeTrsTier(
+            "Escalón 1 (1–100 kWh)",
+            "Tramo inicial mensual",
+            "theme-emerald",
+            kwhTier1Month,
+            state.tarifas.trs1 * mult
+          ),
+          makeTrsTier(
+            "Escalón 2 (101–600 kWh)",
+            "Tramo intermedio mensual",
+            "theme-amber",
+            kwhTier2Month,
+            state.tarifas.trs2 * mult
+          ),
+          makeTrsTier(
+            "Escalón 3 (601+ kWh)",
+            "Tramo superior mensual",
+            "theme-coral",
+            kwhTier3Month,
+            state.tarifas.trs3 * mult
+          )
+        ];
+
+        const sumPlan = (segments, fallbackHours) => {
+          const totalHours = segments.reduce((acc, s, idx) => {
+            if (state.plan === "TRS") return fallbackHours;
+            return acc + (idx === 0 || state.plan === "TRTH" || state.plan === "TRD" ? s.hoursDay : 0);
+          }, 0);
+          const kwhDay = segments.reduce((acc, s) => acc + s.kwhDay, 0);
+          const kwhMonth30 = kwhDay * 30;
+          const kwhYear365 = kwhDay * 365;
+          const kwhHour = totalHours > 0 ? kwhDay / totalHours : 0;
+
+          const costDay = segments.reduce((acc, s) => acc + s.costDay, 0);
+          const costMonth30 = segments.reduce((acc, s) => acc + s.costMonth30, 0);
+          const costYear365 = segments.reduce((acc, s) => acc + s.costYear365, 0);
+          const costHour = totalHours > 0 ? costDay / totalHours : 0;
+
+          return {
+            segments,
+            totalHours,
+            kwhHour,
+            kwhDay,
+            kwhMonth30,
+            kwhYear365,
+            costHour,
+            costDay,
+            costMonth30,
+            costYear365
+          };
+        };
+
+        return {
+          totalKw,
+          TRTH: sumPlan(trthSegments, state.horas.trthValle + state.horas.trthLlano + state.horas.trthPunta),
+          TRD: sumPlan(trdSegments, state.horas.trdFuera + state.horas.trdPunta),
+          TRS: sumPlan(trsSegments, state.horas.trsUso)
+        };
+      }
+
+      function renderUI() {
+        syncStateFromInputs();
+        const calc = calculateAll();
+        const llanoDesc = getLlanoDescription(state.puntaSlot);
+
+        // IVA buttons
+        dom.btnSinIva.classList.toggle("active", !state.conIva);
+        dom.btnConIva.classList.toggle("active", state.conIva);
+        dom.badgeModoImpuesto.textContent = state.conIva
+          ? "Incluye IVA (" + state.ivaPct + "%)"
+          : "Base Sin IVA";
+
+        // Tarifa buttons
+        dom.btnTarifaTRTH.classList.toggle("active", state.plan === "TRTH");
+        dom.btnTarifaTRD.classList.toggle("active", state.plan === "TRD");
+        dom.btnTarifaTRS.classList.toggle("active", state.plan === "TRS");
+
+        // Mostrar SOLO los bloques de horas y tarifas del plan seleccionado
+        dom.horasTrthBox.style.display = state.plan === "TRTH" ? "block" : "none";
+        dom.horasTrdBox.style.display = state.plan === "TRD" ? "block" : "none";
+        dom.horasTrsBox.style.display = state.plan === "TRS" ? "block" : "none";
+
+        dom.tarifasTrthBox.style.display = state.plan === "TRTH" ? "grid" : "none";
+        dom.tarifasTrdBox.style.display = state.plan === "TRD" ? "grid" : "none";
+        dom.tarifasTrsBox.style.display = state.plan === "TRS" ? "grid" : "none";
+
+        // Bloque Punta visible en TRTH y TRD; oculto en TRS
+        dom.bloquePuntaBox.style.display = state.plan === "TRS" ? "none" : "block";
+
+        const planTitles = {
+          TRTH: "TRTH / TRT",
+          TRD: "TRD",
+          TRS: "TRS"
+        };
+        dom.badgeTarifaActiva.textContent = planTitles[state.plan];
+        dom.tituloResumenPlan.textContent = "Resumen consolidado — " + planTitles[state.plan];
+        dom.tituloHorasPlan.textContent = "Reparto de uso diario — " + planTitles[state.plan];
+        dom.tituloTarifasPlan.textContent = "Tarifas unitarias ($/kWh) — " + planTitles[state.plan];
+
+        // Sincronizar botón activo del bloque Punta y descripciones de franjas
+        dom.slotBtns.forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.punta === state.puntaSlot);
+        });
+        dom.ventValleTrth.textContent = "00:00–07:00 (todos los días)";
+        dom.ventLlanoTrth.textContent = llanoDesc;
+        dom.ventPuntaTrth.textContent = "4h hábiles (" + state.puntaSlot + ")";
+        dom.ventFueraTrd.textContent = "Fuera de " + state.puntaSlot + " hábiles y fines de semana";
+        dom.ventPuntaTrd.textContent = "4h hábiles (" + state.puntaSlot + ")";
+        dom.resumenFranjasUte.innerHTML =
+          "<strong>Días hábiles (" + state.puntaSlot + "):</strong> Valle 00:00–07:00 (7h) · Punta " +
+          state.puntaSlot + " (4h) · Llano / Fuera de Punta en el resto del día.<br />" +
+          "<strong>Fines de semana y feriados UTE:</strong> No aplica Punta; Valle 00:00–07:00 y Llano / Fuera de Punta 07:00–24:00.";
+
+        const activePlanData = calc[state.plan];
+        dom.subtituloEquipo.textContent =
+          state.cantidad + " × " + state.nombre + " (" + state.potenciaW + " W · " + state.diasMes + " días/mes)";
+
+        dom.resumenHorasPlan.textContent =
+          "Horas " + planTitles[state.plan] + ": " + fmtHours(activePlanData.totalHours);
+        dom.resumenKwhPlan.textContent =
+          "Consumo: " + fmtKwh(activePlanData.kwhDay, 3) + "/día · " + fmtKwh(activePlanData.kwhMonth30, 3) + "/mes";
+
+        // KPIs consolidados
+        dom.kpiCostoHora.textContent = fmtMoney(activePlanData.costHour);
+        dom.kpiKwhHora.textContent = fmtKwh(activePlanData.kwhHour, 3);
+
+        dom.kpiCostoDia.textContent = fmtMoney(activePlanData.costDay);
+        dom.kpiKwhDia.textContent = fmtKwh(activePlanData.kwhDay, 3);
+
+        dom.kpiCostoMes.textContent = fmtMoney(activePlanData.costMonth30);
+        dom.kpiKwhMes.textContent = fmtKwh(activePlanData.kwhMonth30, 3);
+
+        dom.kpiCostoAno.textContent = fmtMoney(activePlanData.costYear365);
+        dom.kpiKwhAno.textContent = fmtKwh(activePlanData.kwhYear365, 2);
+
+        // Tarjetas por franja o escalón
+        dom.contenedorTarjetasDetalle.innerHTML = "";
+        activePlanData.segments.forEach((seg) => {
+          const card = document.createElement("div");
+          card.className = "detail-card " + seg.themeClass;
+          card.innerHTML =
+            '<div class="detail-top">' +
+              '<span class="detail-name">' + seg.name + "</span>" +
+              '<span class="detail-rate">' + fmtMoney(seg.rateWithTax) + "/kWh</span>" +
+            "</div>" +
+            '<div class="detail-sub">' + seg.windowText + " · " + seg.hoursDay.toLocaleString("es-UY", { maximumFractionDigits: 2 }) + " h/día</div>" +
+            '<div class="detail-rows">' +
+              '<div class="detail-metric"><span>Por hora</span><strong>' + fmtMoney(seg.costHour) + "</strong><small>" + fmtKwh(seg.kwhHour, 3) + "</small></div>" +
+              '<div class="detail-metric"><span>Por día</span><strong>' + fmtMoney(seg.costDay) + "</strong><small>" + fmtKwh(seg.kwhDay, 3) + "</small></div>" +
+              '<div class="detail-metric"><span>Mes (30 días)</span><strong>' + fmtMoney(seg.costMonth30) + "</strong><small>" + fmtKwh(seg.kwhMonth30, 2) + "</small></div>" +
+              '<div class="detail-metric"><span>Año (365 días)</span><strong>' + fmtMoney(seg.costYear365) + "</strong><small>" + fmtKwh(seg.kwhYear365, 1) + "</small></div>" +
+            "</div>";
+          dom.contenedorTarjetasDetalle.appendChild(card);
+        });
+
+        // Tabla comparativa
+        const rowsOrder = [
+          { key: "TRTH", label: "TRTH / TRT (Triple Horario)" },
+          { key: "TRD", label: "TRD (Doble Horario)" },
+          { key: "TRS", label: "TRS (Simple Residencial)" }
+        ];
+
+        dom.tbodyComparativa.innerHTML = "";
+        rowsOrder.forEach((item) => {
+          const p = calc[item.key];
+          const tr = document.createElement("tr");
+          if (state.plan === item.key) tr.classList.add("active-plan-row");
+          tr.innerHTML =
+            "<td>" + item.label + (state.plan === item.key ? " ✓" : "") + "</td>" +
+            "<td>" + fmtMoney(p.costHour) + "</td>" +
+            "<td>" + fmtMoney(p.costDay) + "</td>" +
+            "<td>" + fmtMoney(p.costMonth30) + "</td>" +
+            "<td>" + fmtMoney(p.costYear365) + "</td>";
+          dom.tbodyComparativa.appendChild(tr);
+        });
+
+        // Gráfico en Canvas
+        drawChart(activePlanData.segments);
+      }
+
+      function drawChart(segments) {
+        const canvas = dom.canvas;
+        if (!canvas) return;
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const width = Math.max(280, rect.width || 560);
+        const height = 240;
+
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+
+        const ctx = canvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, width, height);
+
+        const padLeft = 58;
+        const padRight = 18;
+        const padTop = 24;
+        const padBottom = 42;
+        const plotW = Math.max(60, width - padLeft - padRight);
+        const plotH = Math.max(60, height - padTop - padBottom);
+
+        const maxVal = Math.max(
+          1,
+          ...segments.map((s) => Math.max(s.costMonth30, s.costYear365))
+        );
+
+        // Líneas de grilla horizontales
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 1;
+        ctx.font = "600 11px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillStyle = "#475569";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+
+        const steps = 4;
+        for (let i = 0; i <= steps; i++) {
+          const ratio = i / steps;
+          const y = padTop + plotH * (1 - ratio);
+          const val = maxVal * ratio;
+
+          ctx.beginPath();
+          ctx.moveTo(padLeft, y);
+          ctx.lineTo(width - padRight, y);
+          ctx.stroke();
+
+          ctx.fillText("$" + Math.round(val).toLocaleString("es-UY"), padLeft - 8, y);
+        }
+
+        const colorMap = {
+          "theme-emerald": "#059669",
+          "theme-amber": "#d97706",
+          "theme-coral": "#e11d48"
+        };
+
+        const count = Math.max(1, segments.length);
+        const groupWidth = plotW / count;
+        const barWidth = Math.min(34, Math.max(12, groupWidth * 0.26));
+        const gap = 6;
+
+        segments.forEach((seg, idx) => {
+          const centerX = padLeft + groupWidth * (idx + 0.5);
+          const baseColor = colorMap[seg.themeClass] || "#0284c7";
+
+          // Barra Mes (30 días)
+          const hMes = (seg.costMonth30 / maxVal) * plotH;
+          const xMes = centerX - barWidth - gap / 2;
+          const yMes = padTop + plotH - hMes;
+
+          ctx.fillStyle = baseColor;
+          ctx.beginPath();
+          ctx.roundRect(xMes, yMes, barWidth, Math.max(2, hMes), [5, 5, 0, 0]);
+          ctx.fill();
+
+          // Barra Año (365 días) en tono más suave
+          const hAno = (seg.costYear365 / maxVal) * plotH;
+          const xAno = centerX + gap / 2;
+          const yAno = padTop + plotH - hAno;
+
+          ctx.fillStyle = baseColor + "88";
+          ctx.beginPath();
+          ctx.roundRect(xAno, yAno, barWidth, Math.max(2, hAno), [5, 5, 0, 0]);
+          ctx.fill();
+
+          // Etiqueta inferior
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "700 11px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          const shortLabel = seg.name.replace("Escalón ", "Esc. ").split(" (")[0];
+          ctx.fillText(shortLabel, centerX, padTop + plotH + 8);
+          ctx.fillStyle = "#64748b";
+          ctx.font = "600 10px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.fillText("M / A", centerX, padTop + plotH + 22);
+        });
+      }
+
+      // Event listeners
+      dom.btnSinIva.addEventListener("click", () => {
+        state.conIva = false;
+        renderUI();
+      });
+
+      dom.btnConIva.addEventListener("click", () => {
+        state.conIva = true;
+        renderUI();
+      });
+
+      function applyPresetString(str) {
+        const parts = str.split("|");
+        if (parts.length >= 7) {
+          state.nombre = parts[0];
+          state.potenciaW = safeNum(parts[1], 60);
+          state.cantidad = Math.max(1, Math.round(safeNum(parts[2], 1)));
+          state.diasMes = Math.min(31, Math.max(1, Math.round(safeNum(parts[3], 30))));
+          const hValle = safeNum(parts[4], 1);
+          const hLlano = safeNum(parts[5], 3);
+          const hPunta = safeNum(parts[6], 1);
+
+          state.horas.trthValle = hValle;
+          state.horas.trthLlano = hLlano;
+          state.horas.trthPunta = hPunta;
+          state.horas.trdFuera = hValle + hLlano;
+          state.horas.trdPunta = hPunta;
+          state.horas.trsUso = hValle + hLlano + hPunta;
+
+          writeStateToInputs();
+          dom.selectPresetEquipo.value = str;
+          dom.presetChips.querySelectorAll(".preset-chip").forEach((chip) => {
+            chip.classList.toggle("active", chip.dataset.preset === str);
+          });
+          renderUI();
+        }
+      }
+
+      dom.selectPresetEquipo.addEventListener("change", (e) => {
+        applyPresetString(e.target.value);
+      });
+
+      dom.presetChips.addEventListener("click", (e) => {
+        const chip = e.target.closest(".preset-chip");
+        if (chip && chip.dataset.preset) {
+          applyPresetString(chip.dataset.preset);
+        }
+      });
+
+      [dom.btnTarifaTRTH, dom.btnTarifaTRD, dom.btnTarifaTRS].forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.plan = btn.dataset.plan;
+          renderUI();
+        });
+      });
+
+      dom.slotBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.puntaSlot = btn.dataset.punta;
+          renderUI();
+        });
+      });
+
+      dom.btnResetHoras.addEventListener("click", () => {
+        state.horas = { ...DEFAULTS.horas };
+        writeStateToInputs();
+        renderUI();
+      });
+
+      dom.btnResetTarifas.addEventListener("click", () => {
+        state.tarifas = { ...DEFAULTS.tarifas };
+        writeStateToInputs();
+        renderUI();
+      });
+
+      const allNumericInputs = [
+        dom.inputPotenciaW,
+        dom.inputCantidad,
+        dom.inputDiasMes,
+        dom.inputIvaPct,
+        dom.horasTrthValle,
+        dom.horasTrthLlano,
+        dom.horasTrthPunta,
+        dom.horasTrdFuera,
+        dom.horasTrdPunta,
+        dom.horasTrsUso,
+        dom.baseHogarTrs,
+        dom.rateTrthValle,
+        dom.rateTrthLlano,
+        dom.rateTrthPunta,
+        dom.rateTrdFuera,
+        dom.rateTrdPunta,
+        dom.rateTrs1,
+        dom.rateTrs2,
+        dom.rateTrs3
+      ];
+
+      allNumericInputs.forEach((inp) => {
+        inp.addEventListener("input", renderUI);
+        inp.addEventListener("change", renderUI);
+      });
+
+      dom.selectEscalonesTrsModo.addEventListener("change", renderUI);
+
+      let resizeTimer;
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          renderUI();
+        }, 120);
+      });
+
+      writeStateToInputs();
+      renderUI();
+    })();
+  </script>
+</body>
+</html>
